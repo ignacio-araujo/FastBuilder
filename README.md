@@ -78,7 +78,7 @@ Código de salida: 0 si terminó bien, 1 si hubo errores, 3 si se canceló.
 - **No modifica objetos de la KB.** Ejecuta las mismas tareas de build de GeneXus que el IDE:
   1. abrir la KB;
   2. elegir el ambiente;
-  3. un "Build with these only" con todos los objetos marcados.
+  3. un "Build with these only" con los objetos marcados (los cambiados y sus mains), sin arrastrar el resto del árbol de llamadas.
 - Genera y compila en la carpeta del ambiente, igual que el IDE.
 - Corre los mismos pasos que corren en el IDE: exportar roles a GAM, actualizar el web.config, permisos de GAM.
 - Si una versión de GeneXus no acepta la tarea de una sola pasada, repite solo con un BuildOne por objeto, que es más lento pero equivalente.

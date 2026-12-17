@@ -42,7 +42,7 @@ namespace FastBuilder
             foreach (var c in changed)
             {
                 p.ChangedObjs.Add(c.Obj);
-                if (c.Destinos == 0 && keys.Add(c.Obj.Key)) p.Mains.Add(c.Obj); // nadie lo compila: igual se especifica y genera
+                if (keys.Add(c.Obj.Key)) p.Mains.Add(c.Obj); // solo lo marcado: los cambiados se especifican y generan ellos mismos (sin arrastrar el árbol de llamadas)
             }
             p.AddVerificar(data);
             p.EstimateSecs = Estimate(RunHistory.Defaults(RunHistory.Load(kb), BuildMode.Mains), p.RealMains, p.ChangedObjs, p.Directos.Count);
@@ -309,7 +309,7 @@ namespace FastBuilder
                 // Un solo "Build with these only" con todos los objetos: una sola lista de cambios, una generación y una compilación
                 var names = string.Join(";", Plan.Mains.Select(m => m.QualifiedName));
                 sb.AppendLine($"    <Message Importance=\"high\" Text=\"@@GXB VARIOS {Plan.Mains.Count}\"/>");
-                sb.AppendLine($"    <BuildVarios ObjectNames=\"{ProcUtil.XmlEsc(names)}\" BuildCalled=\"true\" ContinueOnError=\"ErrorAndContinue\"/>");
+                sb.AppendLine($"    <BuildVarios ObjectNames=\"{ProcUtil.XmlEsc(names)}\" BuildCalled=\"false\" ContinueOnError=\"ErrorAndContinue\"/>");
             }
             else if (Plan.Mode == BuildMode.Mains)
             {
@@ -319,7 +319,7 @@ namespace FastBuilder
                     i++;
                     var n = ProcUtil.XmlEsc(m.QualifiedName);
                     sb.AppendLine($"    <Message Importance=\"high\" Text=\"@@GXB MAIN {i}/{Plan.Mains.Count} {n}\"/>");
-                    sb.AppendLine($"    <BuildOne ObjectName=\"{n}\" ForceRebuild=\"false\" ContinueOnError=\"ErrorAndContinue\"/>");
+                    sb.AppendLine($"    <BuildOne ObjectName=\"{n}\" BuildCalled=\"false\" ForceRebuild=\"false\" ContinueOnError=\"ErrorAndContinue\"/>");
                     sb.AppendLine($"    <Message Importance=\"high\" Text=\"@@GXB MAINFIN {i}\"/>");
                 }
             }
