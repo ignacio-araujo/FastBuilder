@@ -1,0 +1,5 @@
+# Salidas de build.cmd (el .exe se publica como release, no en el repo)
+obj/
+*.exe
+*.pdb
+*.dll
