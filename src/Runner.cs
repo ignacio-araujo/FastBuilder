@@ -23,7 +23,8 @@ namespace FastBuilder
         public List<KeyValuePair<string, string>> Verificar = new List<KeyValuePair<string, string>>(); // main → bld*.cs (gxexec al final)
         public List<GxObj> ChangedObjs = new List<GxObj>();
         public bool UseBuildOne;      // respaldo: un BuildOne de GeneXus por objeto
-        public bool IsRepair;         // pasada automática que regenera objetos con referencias rotas
+        public bool IsRepair;
+        public bool Force;            // --forzar: respecificar aunque no haya cambios         // pasada automática que regenera objetos con referencias rotas
         public double EstimateSecs;   // estimación inicial total
         public int ExpectedSpec;      // objetos que se espera especificar (0 = no se sabe)
         public Func<int> CountOutdatedDlls; // se llama al empezar la compilación para estimar cuánto falta
@@ -326,7 +327,7 @@ namespace FastBuilder
                 // Un solo "Build with these only" con todos los objetos: una sola lista de cambios, una generación y una compilación
                 var names = string.Join(";", Plan.Mains.Select(m => m.QualifiedName));
                 sb.AppendLine($"    <Message Importance=\"high\" Text=\"@@GXB VARIOS {Plan.Mains.Count}\"/>");
-                sb.AppendLine($"    <BuildVarios ObjectNames=\"{ProcUtil.XmlEsc(names)}\" BuildCalled=\"false\" ContinueOnError=\"ErrorAndContinue\"/>");
+                sb.AppendLine($"    <BuildVarios ObjectNames=\"{ProcUtil.XmlEsc(names)}\" BuildCalled=\"false\" ForceRebuild=\"{(Plan.Force ? "true" : "false")}\" ContinueOnError=\"ErrorAndContinue\"/>");
             }
             else if (Plan.Mode == BuildMode.Mains)
             {

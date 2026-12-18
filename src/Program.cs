@@ -150,6 +150,7 @@ namespace FastBuilder
                         plan.EstimateSecs = BuildPlan.Estimate(RunHistory.Defaults(RunHistory.Load(kb), BuildMode.Mains), plan.RealMains, plan.Mains, 0);
                     }
                     if (a.ContainsKey("buildone")) plan.UseBuildOne = true;
+                    if (a.ContainsKey("forzar")) plan.Force = true;
                     if (plan.Mains.Count == 0) { Out(a, "No hay nada para buildear."); return 0; }
                     break;
             }
