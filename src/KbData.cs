@@ -347,6 +347,14 @@ GROUP BY c.CompoundEntityTypeId, c.CompoundEntityId", 300,
             foreach (var p in Prefixes(o)) yield return mod + p + n;
         }
 
+        /// <summary>Objeto dueño de un .cs generado ("updates\aapplyreorganizations.cs" → Updates.ApplyReorganizations).</summary>
+        public GxObj ObjectForSource(string csFile)
+        {
+            var n = csFile.Trim().Replace('/', '\\');
+            if (n.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) n = n.Substring(0, n.Length - 3);
+            return OwnerOfCompiledName(n.Replace('\\', '.'));
+        }
+
         GxObj OwnerOfCompiledName(string rspName)
         {
             int dot = rspName.LastIndexOf('.');

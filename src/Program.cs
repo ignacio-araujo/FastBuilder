@@ -162,6 +162,11 @@ namespace FastBuilder
                 plan.UseBuildOne = true;
                 run = RunCli(a, plan);
             }
+            if (!run.Cancelled && run.MissingTypeFiles.Count > 0)
+            {
+                var rep = BuildPlan.ForRepair(plan, data, run.MissingTypeFiles);
+                if (rep != null) { Out(a, "Referencias rotas en código viejo: regenero " + string.Join(", ", rep.Mains.Select(o => o.QualifiedName))); run = RunCli(a, rep); }
+            }
             outFile?.Dispose();
             return run.Cancelled ? 3 : run.ExitCode == 0 && run.Errors == 0 ? 0 : 1;
         }

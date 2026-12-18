@@ -23,6 +23,7 @@ namespace FastBuilder
         public List<KeyValuePair<string, string>> Verificar = new List<KeyValuePair<string, string>>(); // main → bld*.cs (gxexec al final)
         public List<GxObj> ChangedObjs = new List<GxObj>();
         public bool UseBuildOne;      // respaldo: un BuildOne de GeneXus por objeto
+        public bool IsRepair;         // pasada automática que regenera objetos con referencias rotas
         public double EstimateSecs;   // estimación inicial total
         public int ExpectedSpec;      // objetos que se espera especificar (0 = no se sabe)
         public Func<int> CountOutdatedDlls; // se llama al empezar la compilación para estimar cuánto falta
@@ -54,6 +55,19 @@ namespace FastBuilder
             Verificar.Clear();
             foreach (var m in Mains.Where(m => m.IsMain))
                 Verificar.Add(new KeyValuePair<string, string>(m.QualifiedName, data.BldFor(m)));
+        }
+
+        /// <summary>Segunda pasada: regenerar los objetos cuyo código generado referencia tipos que ya no existen.</summary>
+        public static BuildPlan ForRepair(BuildPlan prev, KbData data, IEnumerable<string> files)
+        {
+            var objs = files.Select(f => data.ObjectForSource(f)).Where(o => o != null).Distinct().ToList();
+            if (objs.Count == 0) return null;
+            var p = new BuildPlan { Mode = BuildMode.Mains, Kb = prev.Kb, Env = prev.Env, Gx = prev.Gx, IsRepair = true, UseBuildOne = prev.UseBuildOne };
+            p.Mains.AddRange(objs);
+            p.ChangedObjs.AddRange(objs);
+            p.AddVerificar(data);
+            p.EstimateSecs = Estimate(RunHistory.Defaults(RunHistory.Load(p.Kb), BuildMode.Mains), p.RealMains, objs, 0);
+            return p;
         }
 
         public static double Estimate(RunHistory.Rates r, int mains, IEnumerable<GxObj> changed, int directos)
@@ -222,6 +236,9 @@ namespace FastBuilder
         bool inSummary;
         RunHistory.Rates rates = new RunHistory.Rates();
         public bool TaskLoadFailed;          // la tarea propia no cargó: hay que repetir con BuildOne por objeto
+        // .cs con error CS0246 (tipo no encontrado): código generado viejo, p. ej. llama a un proc que cambió su propiedad Main
+        public readonly HashSet<string> MissingTypeFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        static readonly Regex reMissingType = new Regex(@"^\s*([^\s(]+\.cs)\(\d+,\d+\):\s*error CS0246", RegexOptions.IgnoreCase);
         public int DirectI, DirectsDone, VerifyI;
         bool verifying;
         string tasksDir;
@@ -595,6 +612,8 @@ namespace FastBuilder
                     AddError(msg);
                     return true;
                 }
+                var mt = reMissingType.Match(line);
+                if (mt.Success) MissingTypeFiles.Add(mt.Groups[1].Value);
                 if (reCsErr.IsMatch(line)) { Errors++; AddError(reProjSuffix.Replace(t, "")); return true; }
             }
             return !inSummary || t.StartsWith("Time Elapsed");

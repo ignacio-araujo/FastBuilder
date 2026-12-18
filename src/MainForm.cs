@@ -723,6 +723,17 @@ namespace FastBuilder
             UpdateProgress();
             btnCancel.Enabled = false;
             SetBusy(false);
+            if (!run.Cancelled && !run.Plan.IsRepair && run.MissingTypeFiles.Count > 0 && data != null)
+            {
+                // Código generado viejo (CS0246): se regeneran solos esos objetos en una segunda pasada
+                var rep = BuildPlan.ForRepair(run.Plan, data, run.MissingTypeFiles);
+                if (rep != null)
+                {
+                    Status("Hubo referencias rotas en código viejo: regenero " + string.Join(", ", rep.Mains.Select(o => o.QualifiedName)) + ".");
+                    Begin(rep);
+                    return;
+                }
+            }
             if (run.TaskLoadFailed && !run.Cancelled && run.Plan.Mode == BuildMode.Mains && !run.Plan.UseBuildOne)
             {
                 // Esta versión de GeneXus no aceptó la tarea de una pasada: se repite con un BuildOne de GeneXus por objeto
